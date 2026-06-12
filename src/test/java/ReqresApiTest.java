@@ -1,5 +1,6 @@
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -15,13 +16,23 @@ public class ReqresApiTest {
 
     @Test
     public void testGetSingleUser(){
-       given()
+       Response response = given()
        .when()
            .get("/users/2")
        .then()
            .statusCode(200)
            .time(lessThan(3000L))
-           .body("name", equalTo("Ervin Howell"));
+           .body("name", equalTo("Ervin Howell"))
+       .extract()
+           .response();
+
+       long responseTime = response.getTime();
+       long responseCode = response.statusCode();
+       String responseName = response.jsonPath().getString("name");
+       System.out.println("Response Time: " + responseTime);
+       System.out.println("Response Code: " + responseCode);
+       System.out.println("Response Name: " + responseName);
+
     }
 
     @Test
@@ -29,17 +40,27 @@ public class ReqresApiTest {
         String requestBody = "{\n" + " \"name\" : \"Eren\", \n" +
                              " \"job\" : \"Software Engineer\"\n" +
                              "}";
-        given()
+       Response response = given()
                 .contentType(ContentType.JSON)
                 .body(requestBody)
             .when()
                 .post("/users")
             .then()
                 .statusCode(201)
-                .log().all()
                 .time(lessThan(2000L))
-                .body("name", equalTo("Eren"));
+                .body("name", equalTo("Eren"))
+                .extract()
+                .response();
 
-        System.out.println("POST testi başarıyla tamamlandı");
+        long responseTime = response.getTime();
+        long responseCode = response.statusCode();
+        String responseName = response.jsonPath().getString("name");
+        String responseID= response.jsonPath().getString("id");
+
+        System.out.println("Response Time: " + responseTime);
+        System.out.println("Response Code: " + responseCode);
+        System.out.println("Response ID: " + responseID);
+        System.out.println("Response Name: " + responseName);
+
     }
 }
